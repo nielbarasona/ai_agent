@@ -8,6 +8,7 @@ import argparse
 def main():
     parser = argparse.ArgumentParser(description="Chatbot")
     parser.add_argument("user_prompt", type=str, help="User prompt")
+    parser.add_argument("--verbose", action="store_true", help="enable verbose output")
     args = parser.parse_args()
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
 
@@ -20,12 +21,14 @@ def main():
     response = client.models.generate_content(
         model="gemini-2.5-flash", contents=messages
     )
-    metadata = response.usage_metadata
-    if metadata is None:
-        raise RuntimeError("Usage metadata is missing in the response")
-    print(
-        f"Prompt tokens: {metadata.prompt_token_count}\nResponse tokens: {metadata.candidates_token_count}"
-    )
+    if args.verbose:
+        print(f"User prompt: {args.user_prompt}")
+        metadata = response.usage_metadata
+        if metadata is None:
+            raise RuntimeError("Usage metadata is missing in the response")
+        print(
+            f"Prompt tokens: {metadata.prompt_token_count}\nResponse tokens: {metadata.candidates_token_count}"
+        )
 
     print(response.text)
 
