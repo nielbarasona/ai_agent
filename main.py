@@ -1,0 +1,32 @@
+import os
+from dotenv import load_dotenv
+from google import genai
+import argparse
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Chatbot")
+    parser.add_argument("user_prompt", type=str, help="User prompt")
+    args = parser.parse_args()
+
+    load_dotenv()
+    api_key = os.getenv("GEMINI_API_KEY")
+    if api_key is None:
+        raise RuntimeError("API_KEY not found in environment variables")
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model="gemini-2.5-flash", contents=args.user_prompt
+    )
+    metadata = response.usage_metadata
+    if metadata is None:
+        raise RuntimeError("Usage metadata is missing in the response")
+    print(
+        f"Prompt tokens: {metadata.prompt_token_count}\nResponse tokens: {metadata.candidates_token_count}"
+    )
+
+    print(response.text)
+
+
+if __name__ == "__main__":
+    main()
