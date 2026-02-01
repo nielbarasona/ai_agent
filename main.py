@@ -3,8 +3,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 import argparse
-import prompts
-from functions.get_files_info import schema_get_files_info
+from prompts import system_prompt
+from call_function import available_functions
 
 
 def main():
@@ -12,12 +12,6 @@ def main():
     parser.add_argument("user_prompt", type=str, help="User prompt")
     parser.add_argument("--verbose", action="store_true", help="enable verbose output")
     args = parser.parse_args()
-    messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
-    model_name = "gemini-2.5-flash"
-    system_prompt = prompts.system_prompt
-    available_functions = types.Tool(
-        function_declarations=[schema_get_files_info],
-    )
 
     load_dotenv()
     api_key = os.getenv("GEMINI_API_KEY")
@@ -25,8 +19,16 @@ def main():
         raise RuntimeError("API_KEY not found in environment variables")
 
     client = genai.Client(api_key=api_key)
+
+    if args.verbose:
+        print(f"User prompt: {args.user_prompt}")
+    messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
+    generate_content(client, messages, args.verbose)
+
+
+def generate_content(client, messages, verbose):
     response = client.models.generate_content(
-        model=model_name,
+        model="gemini-2.5-flash",
         contents=messages,
         config=types.GenerateContentConfig(
             system_instruction=system_prompt,
@@ -34,8 +36,7 @@ def main():
             temperature=0,
         ),
     )
-    if args.verbose:
-        print(f"User prompt: {args.user_prompt}")
+    if verbose:
         metadata = response.usage_metadata
         if metadata is None:
             raise RuntimeError("Usage metadata is missing in the response")
