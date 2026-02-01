@@ -4,6 +4,7 @@ from google import genai
 from google.genai import types
 import argparse
 import prompts
+from functions.get_files_info import schema_get_files_info
 
 
 def main():
@@ -14,6 +15,9 @@ def main():
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
     model_name = "gemini-2.5-flash"
     system_prompt = prompts.system_prompt
+    available_functions = types.Tool(
+        function_declarations=[schema_get_files_info],
+    )
 
     load_dotenv()
     api_key = os.getenv("GEMINI_API_KEY")
@@ -25,7 +29,9 @@ def main():
         model=model_name,
         contents=messages,
         config=types.GenerateContentConfig(
-            system_instruction=system_prompt, temperature=0
+            system_instruction=system_prompt,
+            tools=[available_functions],
+            temperature=0,
         ),
     )
     if args.verbose:
@@ -36,7 +42,9 @@ def main():
         print(
             f"Prompt tokens: {metadata.prompt_token_count}\nResponse tokens: {metadata.candidates_token_count}"
         )
-
+    if response.function_calls:
+        for function_call in response.function_calls:
+            print(f"Calling function: {function_call.name}({function_call.args})")
     print(response.text)
 
 
