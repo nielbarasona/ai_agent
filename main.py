@@ -46,6 +46,7 @@ def generate_content(client, messages, verbose):
     if response.function_calls:
         for function_call in response.function_calls:
             print(f"Calling function: {function_call.name}({function_call.args})")
+    print("Response:")
     print(response.text)
 
 
