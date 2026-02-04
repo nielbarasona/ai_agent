@@ -46,7 +46,7 @@ def run_python_file(working_directory, file_path, args=None):
 
 schema_run_python_file = types.FunctionDeclaration(
     name="run_python_file",
-    description="runs a python file in the working directory.",
+    description="Specify a python file to run in the working directory.",
     parameters=types.Schema(
         type=types.Type.OBJECT,
         properties={
